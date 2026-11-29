@@ -1,3 +1,12 @@
+## 0.2.0
+
+* **Fast Duplicate File Detection (`findDuplicates`):** Detect duplicate files using efficient two-phase chunked comparison and compute wasted reclaimable storage space (`DuplicateGroup`).
+* **Directory Size Calculation (`getDirectorySize`):** Asynchronously compute aggregate size, total file count, and folder count (`DirectorySize`).
+* **App-Specific Storage Breakdown (`getAppStorage`):** Query footprint consumed specifically by this application across executable code, user documents, and cache (`AppStorageUsage`).
+* **Reactive Storage Event Stream (`watchDrives`):** Real-time broadcast stream emitting drive list updates when media (USB, SD cards, external partitions) is connected or disconnected.
+* **Candidate File Deletion (`deleteCandidate`):** Safe file removal helper for cleaning up local space after cloud offloading.
+* **GitHub Actions CI/CD:** Added automated continuous integration workflow for testing, analysis, and dry-run validation.
+
 ## 0.1.2
 
 * Documented operating system and API level compatibility matrix across Android (API 21+), iOS (11.0+), macOS (10.13+), Windows, Linux, and Web.

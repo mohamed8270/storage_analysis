@@ -47,6 +47,10 @@ class StorageAnalysisPlugin : FlutterPlugin, MethodCallHandler {
                 val drives = queryStorageDrives()
                 result.success(drives)
             }
+            "getAppStorage" -> {
+                val usage = queryAppStorageUsage()
+                result.success(usage)
+            }
             else -> {
                 result.notImplemented()
             }
@@ -174,6 +178,53 @@ class StorageAnalysisPlugin : FlutterPlugin, MethodCallHandler {
         }
 
         return drivesList
+    }
+
+    private fun queryAppStorageUsage(): Map<String, Any> {
+        val context = applicationContext ?: return mapOf(
+            "appSize" to 0L,
+            "dataSize" to 0L,
+            "cacheSize" to 0L,
+            "totalBytes" to 0L
+        )
+
+        var appSize = 0L
+        var dataSize = 0L
+        var cacheSize = 0L
+
+        try {
+            val appInfo = context.applicationInfo
+            val sourceFile = File(appInfo.sourceDir)
+            if (sourceFile.exists()) {
+                appSize = sourceFile.length()
+            }
+        } catch (_: Exception) {}
+
+        try {
+            dataSize = calculateDirSize(context.filesDir)
+        } catch (_: Exception) {}
+
+        try {
+            cacheSize = calculateDirSize(context.cacheDir)
+        } catch (_: Exception) {}
+
+        val total = appSize + dataSize + cacheSize
+        return mapOf(
+            "appSize" to appSize,
+            "dataSize" to dataSize,
+            "cacheSize" to cacheSize,
+            "totalBytes" to total
+        )
+    }
+
+    private fun calculateDirSize(dir: File?): Long {
+        if (dir == null || !dir.exists()) return 0L
+        var size = 0L
+        val children = dir.listFiles() ?: return 0L
+        for (f in children) {
+            size += if (f.isDirectory) calculateDirSize(f) else f.length()
+        }
+        return size
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {

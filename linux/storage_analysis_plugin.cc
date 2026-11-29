@@ -236,6 +236,13 @@ static void storage_analysis_plugin_handle_method_call(
     response = handle_get_drive_space(method_call);
   } else if (strcmp(method, "getDrives") == 0) {
     response = handle_get_drives();
+  } else if (strcmp(method, "getAppStorage") == 0) {
+    FlValue* usage = fl_value_new_map();
+    fl_value_set_string_take(usage, "appSize", fl_value_new_int(0));
+    fl_value_set_string_take(usage, "dataSize", fl_value_new_int(0));
+    fl_value_set_string_take(usage, "cacheSize", fl_value_new_int(0));
+    fl_value_set_string_take(usage, "totalBytes", fl_value_new_int(0));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(usage));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
   }

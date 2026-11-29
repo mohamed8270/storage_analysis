@@ -36,7 +36,6 @@ class StorageAnalysisWeb extends StorageAnalysisPlatform {
         thresholdBytes: lowOnSpaceThreshold,
       );
     } catch (_) {
-      // Graceful fallback for non-secure HTTP contexts or unsupported browsers
       return StorageSpace(
         totalBytes: 0,
         availableBytes: 0,
@@ -68,5 +67,28 @@ class StorageAnalysisWeb extends StorageAnalysisPlatform {
   @override
   Future<StorageSpace?> getDriveSpace(String mountPath, {int? lowOnSpaceThreshold}) async {
     return getStorageSpace(lowOnSpaceThreshold: lowOnSpaceThreshold);
+  }
+
+  @override
+  Future<AppStorageUsage> getAppStorage() async {
+    try {
+      final storage = web.window.navigator.storage;
+      final estimate = await storage.estimate().toDart;
+      final used = estimate.usage;
+
+      return AppStorageUsage(
+        appSize: 0,
+        dataSize: used,
+        cacheSize: 0,
+        totalBytes: used,
+      );
+    } catch (_) {
+      return const AppStorageUsage(
+        appSize: 0,
+        dataSize: 0,
+        cacheSize: 0,
+        totalBytes: 0,
+      );
+    }
   }
 }

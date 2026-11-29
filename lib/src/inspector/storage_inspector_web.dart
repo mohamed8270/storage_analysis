@@ -39,4 +39,31 @@ class StorageInspectorPlatform {
   }) async {
     return const {};
   }
+
+  /// Calculates directory size (returns zero on Web sandbox).
+  static Future<DirectorySize> getDirectorySize({
+    required String directoryPath,
+    bool recursive = true,
+  }) async {
+    return DirectorySize(
+      path: directoryPath,
+      totalBytes: 0,
+      fileCount: 0,
+      directoryCount: 0,
+    );
+  }
+
+  /// Discovers duplicate files (returns empty on Web sandbox).
+  static Future<List<DuplicateGroup>> findDuplicates({
+    required String directoryPath,
+    int minSizeInBytes = 1024,
+    bool recursive = true,
+  }) async {
+    return const [];
+  }
+
+  /// Deletes a file candidate (not supported in Web sandbox).
+  static Future<bool> deleteCandidate(StorageFileCandidate candidate) async {
+    return false;
+  }
 }

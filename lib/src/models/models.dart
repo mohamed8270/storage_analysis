@@ -1,4 +1,7 @@
+export 'app_storage_usage.dart';
+export 'directory_size.dart';
 export 'drive_type.dart';
+export 'duplicate_group.dart';
 export 'file_category.dart';
 export 'storage_drive.dart';
 export 'storage_file_candidate.dart';

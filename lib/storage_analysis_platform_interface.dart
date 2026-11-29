@@ -39,6 +39,11 @@ abstract class StorageAnalysisPlatform extends PlatformInterface {
     throw UnimplementedError('getDriveSpace() has not been implemented.');
   }
 
+  /// Queries storage footprint consumed specifically by this application (app, data, cache).
+  Future<AppStorageUsage> getAppStorage() {
+    throw UnimplementedError('getAppStorage() has not been implemented.');
+  }
+
   /// Returns a string describing the underlying operating system and version.
   Future<String?> getPlatformVersion() {
     throw UnimplementedError('platformVersion() has not been implemented.');

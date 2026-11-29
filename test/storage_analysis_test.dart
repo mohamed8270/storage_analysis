@@ -49,6 +49,18 @@ class MockStorageAnalysisPlatform
       ),
     );
   }
+
+  @override
+  Future<AppStorageUsage> getAppStorage() {
+    return Future.value(
+      const AppStorageUsage(
+        appSize: 20000000,
+        dataSize: 30000000,
+        cacheSize: 5000000,
+        totalBytes: 55000000,
+      ),
+    );
+  }
 }
 
 void main() {
@@ -88,6 +100,19 @@ void main() {
       final space = await StorageAnalysis.getDriveSpace('C:\\');
       expect(space, isNotNull);
       expect(space!.totalBytes, 500000000);
+    });
+
+    test('getAppStorage delegates to platform', () async {
+      final usage = await StorageAnalysis.getAppStorage();
+      expect(usage.totalBytes, 55000000);
+      expect(usage.appSize, 20000000);
+    });
+
+    test('watchDrives emits initial drives snapshot', () async {
+      final stream = StorageAnalysis.watchDrives(interval: const Duration(seconds: 1));
+      final firstEmission = await stream.first;
+      expect(firstEmission.length, 1);
+      expect(firstEmission.first.name, 'Mock Drive (C:)');
     });
   });
 }

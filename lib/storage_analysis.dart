@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'src/inspector/storage_inspector.dart';
 import 'src/models/models.dart';
 import 'storage_analysis_platform_interface.dart';
@@ -7,7 +9,7 @@ export 'src/models/models.dart';
 export 'src/utils/byte_formatter.dart';
 
 /// The primary entry point for querying storage space, enumerating disk drives,
-/// inspecting file usage, and discovering cloud migration candidates.
+/// inspecting file usage, finding duplicates, and discovering cloud migration candidates.
 class StorageAnalysis {
   /// Returns capacity, available space, and usage metrics for the device or an optional [path].
   ///
@@ -42,6 +44,11 @@ class StorageAnalysis {
       mountPath,
       lowOnSpaceThreshold: lowOnSpaceThreshold,
     );
+  }
+
+  /// Queries storage footprint consumed specifically by this application (app, data, cache).
+  static Future<AppStorageUsage> getAppStorage() {
+    return StorageAnalysisPlatform.instance.getAppStorage();
   }
 
   /// Asynchronously streams directory inspection progress while scanning files.
@@ -90,6 +97,75 @@ class StorageAnalysis {
       directoryPath: directoryPath,
       recursive: recursive,
     );
+  }
+
+  /// Recursively computes total size, file count, and folder count of a directory.
+  static Future<DirectorySize> getDirectorySize(
+    String directoryPath, {
+    bool recursive = true,
+  }) {
+    return StorageInspector.getDirectorySize(
+      directoryPath: directoryPath,
+      recursive: recursive,
+    );
+  }
+
+  /// Locates clusters of duplicate files in a directory using two-phase chunked comparison.
+  ///
+  /// Returns a list of [DuplicateGroup]s ordered by wasted byte size descending.
+  static Future<List<DuplicateGroup>> findDuplicates({
+    required String directoryPath,
+    int minSizeInBytes = 1024,
+    bool recursive = true,
+  }) {
+    return StorageInspector.findDuplicates(
+      directoryPath: directoryPath,
+      minSizeInBytes: minSizeInBytes,
+      recursive: recursive,
+    );
+  }
+
+  /// Safely removes a local candidate file. Returns true if successfully removed.
+  static Future<bool> deleteCandidate(StorageFileCandidate candidate) {
+    return StorageInspector.deleteCandidate(candidate);
+  }
+
+  /// Returns a reactive stream that polls and emits the list of drives at the specified [interval].
+  ///
+  /// Useful for listening to storage events such as USB flash drive insertions,
+  /// SD card ejections, or partition state updates.
+  static Stream<List<StorageDrive>> watchDrives({
+    Duration interval = const Duration(seconds: 3),
+    int? lowOnSpaceThreshold,
+  }) {
+    late StreamController<List<StorageDrive>> controller;
+    Timer? timer;
+
+    void check() async {
+      try {
+        final drives = await getDrives(lowOnSpaceThreshold: lowOnSpaceThreshold);
+        if (!controller.isClosed) {
+          controller.add(drives);
+        }
+      } catch (e, st) {
+        if (!controller.isClosed) {
+          controller.addError(e, st);
+        }
+      }
+    }
+
+    controller = StreamController<List<StorageDrive>>.broadcast(
+      onListen: () {
+        check(); // Emit immediately upon subscription
+        timer = Timer.periodic(interval, (_) => check());
+      },
+      onCancel: () {
+        timer?.cancel();
+        timer = null;
+      },
+    );
+
+    return controller.stream;
   }
 
   /// Returns underlying platform and OS version information.

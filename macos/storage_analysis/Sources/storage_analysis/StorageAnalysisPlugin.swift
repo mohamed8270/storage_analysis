@@ -32,6 +32,10 @@ public class StorageAnalysisPlugin: NSObject, FlutterPlugin {
       let drives = queryDrives()
       result(drives)
 
+    case "getAppStorage":
+      let usage = queryAppStorageUsage()
+      result(usage)
+
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -152,5 +156,49 @@ public class StorageAnalysisPlugin: NSObject, FlutterPlugin {
     }
 
     return drivesList
+  }
+
+  private func queryAppStorageUsage() -> [String: Any] {
+    let fileManager = FileManager.default
+    var dataSize: Int64 = 0
+    var cacheSize: Int64 = 0
+    var appSize: Int64 = 0
+
+    let bundleURL = Bundle.main.bundleURL
+    appSize = calculateDirectorySize(url: bundleURL)
+
+    if let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
+      dataSize = calculateDirectorySize(url: documentsURL)
+    }
+
+    if let cachesURL = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first {
+      cacheSize = calculateDirectorySize(url: cachesURL)
+    }
+
+    let total = appSize + dataSize + cacheSize
+    return [
+      "appSize": appSize,
+      "dataSize": dataSize,
+      "cacheSize": cacheSize,
+      "totalBytes": total
+    ]
+  }
+
+  private func calculateDirectorySize(url: URL) -> Int64 {
+    let fileManager = FileManager.default
+    guard let enumerator = fileManager.enumerator(
+      at: url,
+      includingPropertiesForKeys: [.fileSizeKey],
+      options: [.skipsHiddenFiles]
+    ) else {
+      return 0
+    }
+    var total: Int64 = 0
+    for case let fileURL as URL in enumerator {
+      if let values = try? fileURL.resourceValues(forKeys: [.fileSizeKey]), let size = values.fileSize {
+        total += Int64(size)
+      }
+    }
+    return total
   }
 }

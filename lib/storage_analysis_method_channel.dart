@@ -84,6 +84,15 @@ class MethodChannelStorageAnalysis extends StorageAnalysisPlatform {
   }
 
   @override
+  Future<AppStorageUsage> getAppStorage() async {
+    final result = await methodChannel.invokeMapMethod<String, dynamic>('getAppStorage');
+    if (result == null) {
+      return const AppStorageUsage(appSize: 0, dataSize: 0, cacheSize: 0, totalBytes: 0);
+    }
+    return AppStorageUsage.fromMap(result);
+  }
+
+  @override
   Future<String?> getPlatformVersion() async {
     final version = await methodChannel.invokeMethod<String>('getPlatformVersion');
     return version;

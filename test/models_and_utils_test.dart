@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storage_analysis/storage_analysis.dart';
 
@@ -130,6 +132,120 @@ void main() {
       expect(restored.path, candidate.path);
       expect(restored.sizeInBytes, candidate.sizeInBytes);
       expect(restored.category, candidate.category);
+    });
+  });
+
+  group('DirectorySize Tests', () {
+    test('creates and serializes DirectorySize', () {
+      const dirSize = DirectorySize(
+        path: '/test/folder',
+        totalBytes: 52428800,
+        fileCount: 42,
+        directoryCount: 5,
+      );
+
+      expect(dirSize.formattedTotal, '52.43 MB');
+      final map = dirSize.toMap();
+      final restored = DirectorySize.fromMap(map);
+      expect(restored, equals(dirSize));
+    });
+  });
+
+  group('DuplicateGroup Tests', () {
+    test('calculates wastedBytes accurately for duplicates', () {
+      final fileA = StorageFileCandidate(
+        path: '/test/a.txt',
+        name: 'a.txt',
+        sizeInBytes: 1000,
+        lastModified: DateTime(2026, 1, 1),
+        extension: '.txt',
+        category: FileCategory.document,
+      );
+      final fileB = StorageFileCandidate(
+        path: '/test/b.txt',
+        name: 'b.txt',
+        sizeInBytes: 1000,
+        lastModified: DateTime(2026, 1, 1),
+        extension: '.txt',
+        category: FileCategory.document,
+      );
+
+      final group = DuplicateGroup(fileSize: 1000, files: [fileA, fileB]);
+      expect(group.wastedBytes, 1000); // 1 redundant copy
+      expect(group.formattedFileSize, '1.00 KB');
+
+      final map = group.toMap();
+      final restored = DuplicateGroup.fromMap(map);
+      expect(restored.fileSize, 1000);
+      expect(restored.files.length, 2);
+    });
+  });
+
+  group('AppStorageUsage Tests', () {
+    test('calculates totals and formats sizes', () {
+      const usage = AppStorageUsage(
+        appSize: 20000000,
+        dataSize: 50000000,
+        cacheSize: 10000000,
+        totalBytes: 80000000,
+      );
+
+      expect(usage.formattedApp, '20.00 MB');
+      expect(usage.formattedData, '50.00 MB');
+      expect(usage.formattedCache, '10.00 MB');
+      expect(usage.formattedTotal, '80.00 MB');
+
+      final map = usage.toMap();
+      final restored = AppStorageUsage.fromMap(map);
+      expect(restored, equals(usage));
+    });
+  });
+
+  group('StorageInspector duplicate detection & file ops', () {
+    late Directory tempDir;
+
+    setUp(() {
+      tempDir = Directory.systemTemp.createTempSync('storage_analysis_test_');
+    });
+
+    tearDown(() {
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+
+    test('getDirectorySize calculates folder stats correctly', () async {
+      final file1 = File('${tempDir.path}/file1.txt');
+      final file2 = File('${tempDir.path}/file2.txt');
+      file1.writeAsStringSync('Hello World 123');
+      file2.writeAsStringSync('Flutter storage testing');
+
+      final dirSize = await StorageAnalysis.getDirectorySize(tempDir.path);
+      expect(dirSize.fileCount, 2);
+      expect(dirSize.totalBytes, greaterThan(0));
+    });
+
+    test('findDuplicates detects identical files and deleteCandidate works', () async {
+      final content = 'Identical content replicated for duplicate testing in storage_analysis package';
+      final file1 = File('${tempDir.path}/original.txt');
+      final file2 = File('${tempDir.path}/copy.txt');
+      file1.writeAsStringSync(content);
+      file2.writeAsStringSync(content);
+
+      final duplicates = await StorageAnalysis.findDuplicates(
+        directoryPath: tempDir.path,
+        minSizeInBytes: 10,
+      );
+
+      expect(duplicates.isNotEmpty, true);
+      final firstGroup = duplicates.first;
+      expect(firstGroup.files.length, 2);
+
+      // Test deleteCandidate
+      final candidateToDelete = firstGroup.files.last;
+      final deleted = await StorageAnalysis.deleteCandidate(candidateToDelete);
+      expect(deleted, true);
+      expect(File(candidateToDelete.path).existsSync(), false);
     });
   });
 }

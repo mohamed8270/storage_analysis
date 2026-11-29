@@ -265,6 +265,38 @@ void StorageAnalysisPlugin::HandleMethodCall(
     return;
   }
 
+  if (method_name == "getAppStorage") {
+    WCHAR exe_path[MAX_PATH] = {0};
+    GetModuleFileNameW(NULL, exe_path, MAX_PATH);
+
+    int64_t app_size = 0;
+    HANDLE file_handle = CreateFileW(
+        exe_path,
+        GENERIC_READ,
+        FILE_SHARE_READ,
+        NULL,
+        OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL,
+        NULL);
+
+    if (file_handle != INVALID_HANDLE_VALUE) {
+      LARGE_INTEGER fsize;
+      if (GetFileSizeEx(file_handle, &fsize)) {
+        app_size = static_cast<int64_t>(fsize.QuadPart);
+      }
+      CloseHandle(file_handle);
+    }
+
+    flutter::EncodableMap usage;
+    usage[flutter::EncodableValue("appSize")] = flutter::EncodableValue(app_size);
+    usage[flutter::EncodableValue("dataSize")] = flutter::EncodableValue(static_cast<int64_t>(0));
+    usage[flutter::EncodableValue("cacheSize")] = flutter::EncodableValue(static_cast<int64_t>(0));
+    usage[flutter::EncodableValue("totalBytes")] = flutter::EncodableValue(app_size);
+
+    result->Success(flutter::EncodableValue(usage));
+    return;
+  }
+
   result->NotImplemented();
 }
 

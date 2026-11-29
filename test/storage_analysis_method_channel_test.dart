@@ -59,6 +59,13 @@ void main() {
             'usedBytes': 250000000,
             'freeBytes': 250000000,
           };
+        case 'getAppStorage':
+          return {
+            'appSize': 15000000,
+            'dataSize': 25000000,
+            'cacheSize': 5000000,
+            'totalBytes': 45000000,
+          };
         default:
           return null;
       }
@@ -105,5 +112,13 @@ void main() {
     final space = await platform.getDriveSpace('C:\\');
     expect(space, isNotNull);
     expect(space!.totalBytes, 500000000);
+  });
+
+  test('getAppStorage returns parsed AppStorageUsage', () async {
+    final usage = await platform.getAppStorage();
+    expect(usage.totalBytes, 45000000);
+    expect(usage.appSize, 15000000);
+    expect(usage.dataSize, 25000000);
+    expect(usage.cacheSize, 5000000);
   });
 }
