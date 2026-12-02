@@ -24,10 +24,20 @@ void main() {
     });
 
     test('conversion helpers work accurately', () {
+      expect(ByteFormatter.toKilobytes(1000), 1.0);
+      expect(ByteFormatter.toKibibytes(1024), 1.0);
       expect(ByteFormatter.toMegabytes(1000000), 1.0);
       expect(ByteFormatter.toMebibytes(1048576), 1.0);
       expect(ByteFormatter.toGigabytes(1000000000), 1.0);
       expect(ByteFormatter.toGibibytes(1073741824), 1.0);
+      expect(ByteFormatter.toTerabytes(1000000000000), 1.0);
+      expect(ByteFormatter.toTebibytes(1099511627776), 1.0);
+
+      expect(1500000000.toGB, 1.5);
+      expect(1500000000.toMB, 1500.0);
+      expect(1073741824.toGiB, 1.0);
+      expect(1000.toStorageUnit(StorageUnit.kb), 1.0);
+      expect(0.toGB, 0.0);
     });
   });
 
@@ -81,6 +91,24 @@ void main() {
       expect(restored.thresholdBytes, original.thresholdBytes);
       expect(restored, equals(original));
     });
+
+    test('provides numeric unit getters alongside formatted strings', () {
+      final space = StorageSpace(
+        totalBytes: 500000000000, // 500 GB
+        availableBytes: 125000000000, // 125 GB
+        freeBytes: 120000000000, // 120 GB
+      );
+
+      expect(space.totalFormatted, '500.00 GB');
+      expect(space.totalGB, 500.0);
+      expect(space.availableGB, 125.0);
+      expect(space.usedGB, 375.0);
+      expect(space.freeGB, 120.0);
+      expect(space.totalMB, 500000.0);
+      expect(space.totalTB, 0.5);
+      expect(space.availableIn(StorageUnit.gb), 125.0);
+      expect(space.totalGiB, closeTo(465.661, 0.001));
+    });
   });
 
   group('DriveType and FileCategory Tests', () {
@@ -122,6 +150,10 @@ void main() {
       );
 
       expect(candidate.formattedSize, '50.00 MB');
+      expect(candidate.sizeInMB, 50.0);
+      expect(candidate.sizeInKB, 50000.0);
+      expect(candidate.sizeInGB, 0.05);
+      expect(candidate.sizeIn(StorageUnit.mb), 50.0);
       expect(candidate.isSelected, false);
 
       final selected = candidate.copyWith(isSelected: true);
@@ -145,6 +177,10 @@ void main() {
       );
 
       expect(dirSize.formattedTotal, '52.43 MB');
+      expect(dirSize.totalMB, closeTo(52.4288, 0.0001));
+      expect(dirSize.totalGB, closeTo(0.0524288, 0.000001));
+      expect(dirSize.totalMiB, 50.0);
+      expect(dirSize.totalIn(StorageUnit.mib), 50.0);
       final map = dirSize.toMap();
       final restored = DirectorySize.fromMap(map);
       expect(restored, equals(dirSize));
@@ -173,6 +209,11 @@ void main() {
       final group = DuplicateGroup(fileSize: 1000, files: [fileA, fileB]);
       expect(group.wastedBytes, 1000); // 1 redundant copy
       expect(group.formattedFileSize, '1.00 KB');
+      expect(group.fileSizeKB, 1.0);
+      expect(group.wastedKB, 1.0);
+      expect(group.fileSizeMB, 0.001);
+      expect(group.wastedMB, 0.001);
+      expect(group.wastedIn(StorageUnit.kb), 1.0);
 
       final map = group.toMap();
       final restored = DuplicateGroup.fromMap(map);
@@ -195,9 +236,51 @@ void main() {
       expect(usage.formattedCache, '10.00 MB');
       expect(usage.formattedTotal, '80.00 MB');
 
+      expect(usage.appMB, 20.0);
+      expect(usage.dataMB, 50.0);
+      expect(usage.cacheMB, 10.0);
+      expect(usage.totalMB, 80.0);
+      expect(usage.totalGB, 0.08);
+      expect(usage.totalIn(StorageUnit.mb), 80.0);
+
       final map = usage.toMap();
       final restored = AppStorageUsage.fromMap(map);
       expect(restored, equals(usage));
+    });
+  });
+
+  group('StorageDrive & StorageScanProgress numeric getters', () {
+    test('StorageDrive delegates numeric unit getters to StorageSpace', () {
+      final drive = StorageDrive(
+        name: 'Primary Disk',
+        mountPath: 'C:\\',
+        driveType: DriveType.fixed,
+        isPrimary: true,
+        space: StorageSpace(
+          totalBytes: 1000000000000, // 1 TB
+          availableBytes: 250000000000, // 250 GB
+        ),
+      );
+
+      expect(drive.totalFormatted, '1.00 TB');
+      expect(drive.totalTB, 1.0);
+      expect(drive.totalGB, 1000.0);
+      expect(drive.availableGB, 250.0);
+      expect(drive.usedGB, 750.0);
+      expect(drive.availableIn(StorageUnit.gb), 250.0);
+    });
+
+    test('StorageScanProgress exposes numeric unit getters', () {
+      const progress = StorageScanProgress(
+        filesScannedCount: 10,
+        totalBytesScanned: 250000000, // 250 MB
+        isCompleted: true,
+      );
+
+      expect(progress.formattedBytesScanned, '250.00 MB');
+      expect(progress.scannedMB, 250.0);
+      expect(progress.scannedGB, 0.25);
+      expect(progress.scannedIn(StorageUnit.mb), 250.0);
     });
   });
 

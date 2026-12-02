@@ -1,6 +1,6 @@
 name: storage_analysis
 description: "Cross-platform Flutter plugin to query device storage metrics, enumerate disk drives and volumes, inspect space hogs, and identify cloud migration candidates on Android, iOS, Windows, macOS, Linux, and Web."
-version: 0.2.0
+version: 0.2.1
 homepage: https://github.com/mohamed8270/storage_analysis
 repository: https://github.com/mohamed8270/storage_analysis
 issue_tracker: https://github.com/mohamed8270/storage_analysis/issues

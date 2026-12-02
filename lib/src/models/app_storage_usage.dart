@@ -34,6 +34,80 @@ class AppStorageUsage {
   /// Formatted cache size (e.g. "11.00 MB").
   String get formattedCache => ByteFormatter.format(cacheSize);
 
+  // --- Numeric Unit Getters ---
+
+  /// Binary code size in the given [unit].
+  double appIn(StorageUnit unit) => appSize.toStorageUnit(unit);
+
+  /// User data size in the given [unit].
+  double dataIn(StorageUnit unit) => dataSize.toStorageUnit(unit);
+
+  /// Cache size in the given [unit].
+  double cacheIn(StorageUnit unit) => cacheSize.toStorageUnit(unit);
+
+  /// Total app storage footprint in the given [unit].
+  double totalIn(StorageUnit unit) => totalBytes.toStorageUnit(unit);
+
+  /// Binary code size in Kilobytes (Decimal).
+  double get appKB => appSize.toKB;
+
+  /// User data size in Kilobytes (Decimal).
+  double get dataKB => dataSize.toKB;
+
+  /// Cache size in Kilobytes (Decimal).
+  double get cacheKB => cacheSize.toKB;
+
+  /// Total app storage footprint in Kilobytes (Decimal).
+  double get totalKB => totalBytes.toKB;
+
+  /// Binary code size in Megabytes (Decimal).
+  double get appMB => appSize.toMB;
+
+  /// User data size in Megabytes (Decimal).
+  double get dataMB => dataSize.toMB;
+
+  /// Cache size in Megabytes (Decimal).
+  double get cacheMB => cacheSize.toMB;
+
+  /// Total app storage footprint in Megabytes (Decimal).
+  double get totalMB => totalBytes.toMB;
+
+  /// Binary code size in Gigabytes (Decimal).
+  double get appGB => appSize.toGB;
+
+  /// User data size in Gigabytes (Decimal).
+  double get dataGB => dataSize.toGB;
+
+  /// Cache size in Gigabytes (Decimal).
+  double get cacheGB => cacheSize.toGB;
+
+  /// Total app storage footprint in Gigabytes (Decimal).
+  double get totalGB => totalBytes.toGB;
+
+  /// Binary code size in Mebibytes (Binary).
+  double get appMiB => appSize.toMiB;
+
+  /// User data size in Mebibytes (Binary).
+  double get dataMiB => dataSize.toMiB;
+
+  /// Cache size in Mebibytes (Binary).
+  double get cacheMiB => cacheSize.toMiB;
+
+  /// Total app storage footprint in Mebibytes (Binary).
+  double get totalMiB => totalBytes.toMiB;
+
+  /// Binary code size in Gibibytes (Binary).
+  double get appGiB => appSize.toGiB;
+
+  /// User data size in Gibibytes (Binary).
+  double get dataGiB => dataSize.toGiB;
+
+  /// Cache size in Gibibytes (Binary).
+  double get cacheGiB => cacheSize.toGiB;
+
+  /// Total app storage footprint in Gibibytes (Binary).
+  double get totalGiB => totalBytes.toGiB;
+
   /// Deserializes an [AppStorageUsage] from a map.
   factory AppStorageUsage.fromMap(Map<dynamic, dynamic> map) {
     final app = (map['appSize'] as num?)?.toInt() ?? 0;

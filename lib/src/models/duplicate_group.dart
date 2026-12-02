@@ -26,6 +26,44 @@ class DuplicateGroup {
   /// Formatted representation of reclaimable space if duplicates are removed.
   String get formattedWastedBytes => ByteFormatter.format(wastedBytes);
 
+  // --- Numeric Unit Getters ---
+
+  /// Single file size converted to [unit].
+  double fileSizeIn(StorageUnit unit) => fileSize.toStorageUnit(unit);
+
+  /// Wasted reclaimable space converted to [unit].
+  double wastedIn(StorageUnit unit) => wastedBytes.toStorageUnit(unit);
+
+  /// Single file size in Kilobytes (Decimal).
+  double get fileSizeKB => fileSize.toKB;
+
+  /// Single file size in Megabytes (Decimal).
+  double get fileSizeMB => fileSize.toMB;
+
+  /// Single file size in Gigabytes (Decimal).
+  double get fileSizeGB => fileSize.toGB;
+
+  /// Single file size in Mebibytes (Binary).
+  double get fileSizeMiB => fileSize.toMiB;
+
+  /// Single file size in Gibibytes (Binary).
+  double get fileSizeGiB => fileSize.toGiB;
+
+  /// Wasted reclaimable space in Kilobytes (Decimal).
+  double get wastedKB => wastedBytes.toKB;
+
+  /// Wasted reclaimable space in Megabytes (Decimal).
+  double get wastedMB => wastedBytes.toMB;
+
+  /// Wasted reclaimable space in Gigabytes (Decimal).
+  double get wastedGB => wastedBytes.toGB;
+
+  /// Wasted reclaimable space in Mebibytes (Binary).
+  double get wastedMiB => wastedBytes.toMiB;
+
+  /// Wasted reclaimable space in Gibibytes (Binary).
+  double get wastedGiB => wastedBytes.toGiB;
+
   /// Deserializes a [DuplicateGroup] from a map.
   factory DuplicateGroup.fromMap(Map<dynamic, dynamic> map) {
     final rawFiles = map['files'] as List<dynamic>? ?? [];

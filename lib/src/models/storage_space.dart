@@ -61,6 +61,92 @@ class StorageSpace {
   /// Formatted free space string if available.
   String? get freeFormatted => freeBytes != null ? ByteFormatter.format(freeBytes!) : null;
 
+  // --- Numeric Unit Getters ---
+
+  /// Total capacity in the given [unit].
+  double totalIn(StorageUnit unit) => totalBytes.toStorageUnit(unit);
+
+  /// Available space in the given [unit].
+  double availableIn(StorageUnit unit) => availableBytes.toStorageUnit(unit);
+
+  /// Used space in the given [unit].
+  double usedIn(StorageUnit unit) => usedBytes.toStorageUnit(unit);
+
+  /// Raw free space in the given [unit], if available.
+  double? freeIn(StorageUnit unit) => freeBytes?.toStorageUnit(unit);
+
+  /// Total capacity in Kilobytes (Decimal).
+  double get totalKB => totalBytes.toKB;
+
+  /// Available space in Kilobytes (Decimal).
+  double get availableKB => availableBytes.toKB;
+
+  /// Used space in Kilobytes (Decimal).
+  double get usedKB => usedBytes.toKB;
+
+  /// Raw free space in Kilobytes (Decimal), if available.
+  double? get freeKB => freeBytes?.toKB;
+
+  /// Total capacity in Megabytes (Decimal).
+  double get totalMB => totalBytes.toMB;
+
+  /// Available space in Megabytes (Decimal).
+  double get availableMB => availableBytes.toMB;
+
+  /// Used space in Megabytes (Decimal).
+  double get usedMB => usedBytes.toMB;
+
+  /// Raw free space in Megabytes (Decimal), if available.
+  double? get freeMB => freeBytes?.toMB;
+
+  /// Total capacity in Gigabytes (Decimal).
+  double get totalGB => totalBytes.toGB;
+
+  /// Available space in Gigabytes (Decimal).
+  double get availableGB => availableBytes.toGB;
+
+  /// Used space in Gigabytes (Decimal).
+  double get usedGB => usedBytes.toGB;
+
+  /// Raw free space in Gigabytes (Decimal), if available.
+  double? get freeGB => freeBytes?.toGB;
+
+  /// Total capacity in Terabytes (Decimal).
+  double get totalTB => totalBytes.toTB;
+
+  /// Available space in Terabytes (Decimal).
+  double get availableTB => availableBytes.toTB;
+
+  /// Used space in Terabytes (Decimal).
+  double get usedTB => usedBytes.toTB;
+
+  /// Raw free space in Terabytes (Decimal), if available.
+  double? get freeTB => freeBytes?.toTB;
+
+  /// Total capacity in Mebibytes (Binary).
+  double get totalMiB => totalBytes.toMiB;
+
+  /// Available space in Mebibytes (Binary).
+  double get availableMiB => availableBytes.toMiB;
+
+  /// Used space in Mebibytes (Binary).
+  double get usedMiB => usedBytes.toMiB;
+
+  /// Raw free space in Mebibytes (Binary), if available.
+  double? get freeMiB => freeBytes?.toMiB;
+
+  /// Total capacity in Gibibytes (Binary).
+  double get totalGiB => totalBytes.toGiB;
+
+  /// Available space in Gibibytes (Binary).
+  double get availableGiB => availableBytes.toGiB;
+
+  /// Used space in Gibibytes (Binary).
+  double get usedGiB => usedBytes.toGiB;
+
+  /// Raw free space in Gibibytes (Binary), if available.
+  double? get freeGiB => freeBytes?.toGiB;
+
   /// Returns custom formatted representations with chosen [ByteUnitFormat] and [fractionDigits].
   String formatTotal({ByteUnitFormat format = ByteUnitFormat.decimal, int fractionDigits = 2}) =>
       ByteFormatter.format(totalBytes, format: format, fractionDigits: fractionDigits);

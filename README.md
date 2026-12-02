@@ -12,7 +12,7 @@ Works across **Android**, **iOS**, **Windows**, **macOS**, **Linux**, and **Web*
 
 ## Capabilities
 
-- **Storage Space Summary:** Fetch overall capacity, used bytes, and available space with human-readable formatting.
+- **Storage Space Summary:** Fetch overall capacity, used bytes, and available space in both human-readable formatted strings (`totalFormatted`) and numeric formats (`totalBytes`, `totalGB`, `totalMB`, `totalGiB`, etc.).
 - **Drive & Partition Discovery:** List all fixed disks, external USB drives, SD cards, optical drives, and network mounts.
 - **Reactive Drive Stream:** Listen to real-time storage events (`watchDrives`) when USB flash drives or SD cards are plugged in or removed.
 - **Duplicate File Detection:** Locate redundant copies across folders using two-phase chunked comparison and compute reclaimable space (`findDuplicates`).
@@ -45,7 +45,7 @@ Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  storage_analysis: ^0.2.0
+  storage_analysis: ^0.2.1
 ```
 
 Import it in your Dart code:
@@ -58,15 +58,26 @@ import 'package:storage_analysis/storage_analysis.dart';
 
 ## Code Examples
 
+Every storage model provides **both** a **Formatted String** representation (e.g. `"512.00 GB"`) for direct UI display and **Numeric Values** (`int` bytes and `double` KB/MB/GB/TB/MiB/GiB) for calculations, thresholds, and charts.
+
 ### 1. Check Primary Storage
 
 ```dart
 final storage = await StorageAnalysis.getStorageSpace();
 
+// Formatted (String)
 print('Total Space: ${storage.totalFormatted}');
 print('Available: ${storage.availableFormatted}');
 print('Used: ${storage.usedFormatted} (${storage.usedPercent.toStringAsFixed(1)}%)');
 print('Low Space Warning: ${storage.isLowOnSpace}');
+
+// Numeric (int bytes & double units)
+print('Total (Bytes): ${storage.totalBytes}');
+print('Total (GB): ${storage.totalGB.toStringAsFixed(2)}');
+print('Available (GB): ${storage.availableGB.toStringAsFixed(2)}');
+print('Used (GB): ${storage.usedGB.toStringAsFixed(2)}');
+print('Available (GiB): ${storage.availableGiB.toStringAsFixed(2)}');
+print('Custom Unit (MB): ${storage.availableIn(StorageUnit.mb).toStringAsFixed(2)}');
 ```
 
 ### 2. Enumerate Drives and Volumes
@@ -79,8 +90,16 @@ for (final drive in drives) {
   print('Path: ${drive.mountPath}');
   print('Type: ${drive.driveType}');
   print('File System: ${drive.fileSystem ?? "N/A"}');
-  print('Available: ${drive.availableFormatted} / ${drive.totalFormatted}');
   print('Is Primary: ${drive.isPrimary}, Removable: ${drive.isRemovable}');
+
+  // Formatted (String)
+  print('Available: ${drive.availableFormatted} / ${drive.totalFormatted}');
+  print('Used: ${drive.usedFormatted} (${drive.usedPercent.toStringAsFixed(1)}%)');
+
+  // Numeric (int bytes & double units)
+  print('Total (Bytes): ${drive.totalBytes}');
+  print('Available (GB): ${drive.availableGB.toStringAsFixed(2)} / ${drive.totalGB.toStringAsFixed(2)}');
+  print('Used (GB): ${drive.usedGB.toStringAsFixed(2)}');
 }
 ```
 
@@ -92,6 +111,9 @@ final subscription = StorageAnalysis.watchDrives(
   interval: const Duration(seconds: 3),
 ).listen((drives) {
   print('Connected drives updated: ${drives.length} drives detected');
+  for (final drive in drives) {
+    print('${drive.name}: ${drive.availableFormatted} (${drive.availableGB.toStringAsFixed(2)} GB) free');
+  }
 });
 ```
 
@@ -104,10 +126,16 @@ final List<DuplicateGroup> duplicates = await StorageAnalysis.findDuplicates(
 );
 
 for (final group in duplicates) {
+  // Formatted (String)
   print('Identical File Size: ${group.formattedFileSize}');
   print('Wasted Reclaimable Space: ${group.formattedWastedBytes}');
+
+  // Numeric (int bytes & double units)
+  print('File Size (Bytes): ${group.fileSize} | MB: ${group.fileSizeMB.toStringAsFixed(2)}');
+  print('Wasted (Bytes): ${group.wastedBytes} | MB: ${group.wastedMB.toStringAsFixed(2)}');
+
   for (final file in group.files) {
-    print(' - ${file.path}');
+    print(' - ${file.path} (${file.formattedSize} / ${file.sizeInMB.toStringAsFixed(2)} MB)');
   }
 }
 ```
@@ -119,9 +147,15 @@ final DirectorySize dirSize = await StorageAnalysis.getDirectorySize(
   'C:\\Users\\User\\Downloads',
 );
 
+// Formatted (String)
 print('Total Folder Size: ${dirSize.formattedTotal}');
 print('Contained Files: ${dirSize.fileCount}');
 print('Contained Subfolders: ${dirSize.directoryCount}');
+
+// Numeric (int bytes & double units)
+print('Total (Bytes): ${dirSize.totalBytes}');
+print('Total (MB): ${dirSize.totalMB.toStringAsFixed(2)}');
+print('Total (GB): ${dirSize.totalGB.toStringAsFixed(2)}');
 ```
 
 ### 6. App-Specific Storage Footprint
@@ -129,10 +163,17 @@ print('Contained Subfolders: ${dirSize.directoryCount}');
 ```dart
 final AppStorageUsage appStorage = await StorageAnalysis.getAppStorage();
 
+// Formatted (String)
 print('App Binary: ${appStorage.formattedApp}');
 print('User Data: ${appStorage.formattedData}');
 print('Cache: ${appStorage.formattedCache}');
 print('Total: ${appStorage.formattedTotal}');
+
+// Numeric (int bytes & double units)
+print('App Binary (Bytes / MB): ${appStorage.appSize} / ${appStorage.appMB.toStringAsFixed(2)}');
+print('User Data (Bytes / MB): ${appStorage.dataSize} / ${appStorage.dataMB.toStringAsFixed(2)}');
+print('Cache (Bytes / MB): ${appStorage.cacheSize} / ${appStorage.cacheMB.toStringAsFixed(2)}');
+print('Total (Bytes / MB): ${appStorage.totalBytes} / ${appStorage.totalMB.toStringAsFixed(2)}');
 ```
 
 ### 7. Scan Storage for Cloud Offloading Candidates
@@ -145,14 +186,36 @@ final stream = StorageAnalysis.inspectDirectory(
 );
 
 await for (final progress in stream) {
-  print('Scanned ${progress.filesScannedCount} files (${progress.formattedBytesScanned})...');
-  
+  // Formatted & Numeric progress
+  print(
+    'Scanned ${progress.filesScannedCount} files '
+    '(${progress.formattedBytesScanned} / ${progress.scannedMB.toStringAsFixed(2)} MB)...',
+  );
+
   if (progress.isCompleted) {
     for (final candidate in progress.candidates) {
-      print('${candidate.name} - ${candidate.formattedSize} [${candidate.category.displayName}]');
+      print(
+        '${candidate.name} - ${candidate.formattedSize} '
+        '(${candidate.sizeInMB.toStringAsFixed(2)} MB, ${candidate.sizeInBytes} bytes) '
+        '[${candidate.category.displayName}]',
+      );
     }
   }
 }
+```
+
+### 8. Converting Raw Byte Counts Directly
+
+You can also convert any `int` byte value (such as `categoryBreakdown` entries) using `StorageByteFormatterExtension` or `ByteFormatter`:
+
+```dart
+final int rawBytes = 1500000000;
+
+print(rawBytes.toFormattedBytes()); // "1.50 GB"
+print(rawBytes.toGB);               // 1.5
+print(rawBytes.toMB);               // 1500.0
+print(rawBytes.toGiB);              // 1.3969838619232178
+print(rawBytes.toStorageUnit(StorageUnit.tb)); // 0.0015
 ```
 
 ---

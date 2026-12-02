@@ -25,6 +25,29 @@ class DirectorySize {
   /// Formatted total size string (e.g. "1.25 GB").
   String get formattedTotal => ByteFormatter.format(totalBytes);
 
+  // --- Numeric Unit Getters ---
+
+  /// Total folder size converted to [unit].
+  double totalIn(StorageUnit unit) => totalBytes.toStorageUnit(unit);
+
+  /// Total folder size in Kilobytes (Decimal).
+  double get totalKB => totalBytes.toKB;
+
+  /// Total folder size in Megabytes (Decimal).
+  double get totalMB => totalBytes.toMB;
+
+  /// Total folder size in Gigabytes (Decimal).
+  double get totalGB => totalBytes.toGB;
+
+  /// Total folder size in Terabytes (Decimal).
+  double get totalTB => totalBytes.toTB;
+
+  /// Total folder size in Mebibytes (Binary).
+  double get totalMiB => totalBytes.toMiB;
+
+  /// Total folder size in Gibibytes (Binary).
+  double get totalGiB => totalBytes.toGiB;
+
   /// Deserializes a [DirectorySize] from a map.
   factory DirectorySize.fromMap(Map<dynamic, dynamic> map) {
     return DirectorySize(

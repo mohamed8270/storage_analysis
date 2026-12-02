@@ -39,6 +39,26 @@ class StorageScanProgress {
   /// Formatted representation of total bytes scanned so far.
   String get formattedBytesScanned => ByteFormatter.format(totalBytesScanned);
 
+  // --- Numeric Unit Getters ---
+
+  /// Total scanned size converted to [unit].
+  double scannedIn(StorageUnit unit) => totalBytesScanned.toStorageUnit(unit);
+
+  /// Total scanned size in Kilobytes (Decimal).
+  double get scannedKB => totalBytesScanned.toKB;
+
+  /// Total scanned size in Megabytes (Decimal).
+  double get scannedMB => totalBytesScanned.toMB;
+
+  /// Total scanned size in Gigabytes (Decimal).
+  double get scannedGB => totalBytesScanned.toGB;
+
+  /// Total scanned size in Mebibytes (Binary).
+  double get scannedMiB => totalBytesScanned.toMiB;
+
+  /// Total scanned size in Gibibytes (Binary).
+  double get scannedGiB => totalBytesScanned.toGiB;
+
   /// Creates a copy of this progress state with replaced fields.
   StorageScanProgress copyWith({
     int? filesScannedCount,

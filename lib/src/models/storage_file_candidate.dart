@@ -39,6 +39,26 @@ class StorageFileCandidate {
   /// Formatted file size string (e.g. "250.40 MB").
   String get formattedSize => ByteFormatter.format(sizeInBytes);
 
+  // --- Numeric Unit Getters ---
+
+  /// File size converted to [unit].
+  double sizeIn(StorageUnit unit) => sizeInBytes.toStorageUnit(unit);
+
+  /// File size in Kilobytes (Decimal).
+  double get sizeInKB => sizeInBytes.toKB;
+
+  /// File size in Megabytes (Decimal).
+  double get sizeInMB => sizeInBytes.toMB;
+
+  /// File size in Gigabytes (Decimal).
+  double get sizeInGB => sizeInBytes.toGB;
+
+  /// File size in Mebibytes (Binary).
+  double get sizeInMiB => sizeInBytes.toMiB;
+
+  /// File size in Gibibytes (Binary).
+  double get sizeInGiB => sizeInBytes.toGiB;
+
   /// Convenient helper to toggle or update selection state.
   StorageFileCandidate copyWith({
     String? path,

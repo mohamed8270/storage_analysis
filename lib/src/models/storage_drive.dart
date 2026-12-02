@@ -1,3 +1,4 @@
+import '../utils/byte_formatter.dart';
 import 'drive_type.dart';
 import 'storage_space.dart';
 
@@ -60,6 +61,71 @@ class StorageDrive {
 
   /// Formatted used space string (e.g. "380.00 GB").
   String get usedFormatted => space.usedFormatted;
+
+  // --- Numeric Unit Getters ---
+
+  /// Total capacity in the given [unit].
+  double totalIn(StorageUnit unit) => space.totalIn(unit);
+
+  /// Available space in the given [unit].
+  double availableIn(StorageUnit unit) => space.availableIn(unit);
+
+  /// Used space in the given [unit].
+  double usedIn(StorageUnit unit) => space.usedIn(unit);
+
+  /// Total capacity in Kilobytes (Decimal).
+  double get totalKB => space.totalKB;
+
+  /// Available space in Kilobytes (Decimal).
+  double get availableKB => space.availableKB;
+
+  /// Used space in Kilobytes (Decimal).
+  double get usedKB => space.usedKB;
+
+  /// Total capacity in Megabytes (Decimal).
+  double get totalMB => space.totalMB;
+
+  /// Available space in Megabytes (Decimal).
+  double get availableMB => space.availableMB;
+
+  /// Used space in Megabytes (Decimal).
+  double get usedMB => space.usedMB;
+
+  /// Total capacity in Gigabytes (Decimal).
+  double get totalGB => space.totalGB;
+
+  /// Available space in Gigabytes (Decimal).
+  double get availableGB => space.availableGB;
+
+  /// Used space in Gigabytes (Decimal).
+  double get usedGB => space.usedGB;
+
+  /// Total capacity in Terabytes (Decimal).
+  double get totalTB => space.totalTB;
+
+  /// Available space in Terabytes (Decimal).
+  double get availableTB => space.availableTB;
+
+  /// Used space in Terabytes (Decimal).
+  double get usedTB => space.usedTB;
+
+  /// Total capacity in Mebibytes (Binary).
+  double get totalMiB => space.totalMiB;
+
+  /// Available space in Mebibytes (Binary).
+  double get availableMiB => space.availableMiB;
+
+  /// Used space in Mebibytes (Binary).
+  double get usedMiB => space.usedMiB;
+
+  /// Total capacity in Gibibytes (Binary).
+  double get totalGiB => space.totalGiB;
+
+  /// Available space in Gibibytes (Binary).
+  double get availableGiB => space.availableGiB;
+
+  /// Used space in Gibibytes (Binary).
+  double get usedGiB => space.usedGiB;
 
   /// Percentage of space currently used on this drive.
   double get usedPercent => space.usedPercent;

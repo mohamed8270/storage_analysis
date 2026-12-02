@@ -1,3 +1,9 @@
+## 0.2.1
+
+* **Numeric Unit Getters:** Added numeric unit getters (`KB`, `MB`, `GB`, `TB`, `MiB`, `GiB`, and `*In(StorageUnit)`) alongside existing formatted strings on `StorageSpace`, `StorageDrive`, `DuplicateGroup`, `DirectorySize`, `AppStorageUsage`, `StorageFileCandidate`, and `StorageScanProgress`.
+* **Expanded `StorageUnit` & `ByteFormatter`:** Added `StorageUnit` enum, `ByteFormatter.convert()`, and `int` extension getters (`toKB`, `toMB`, `toGB`, `toTB`, `toKiB`, `toMiB`, `toGiB`, `toTiB`, `toStorageUnit()`).
+* **Updated Documentation:** Updated `README.md` code examples across all sections to demonstrate both formatted strings and numeric values.
+
 ## 0.2.0
 
 * **Fast Duplicate File Detection (`findDuplicates`):** Detect duplicate files using efficient two-phase chunked comparison and compute wasted reclaimable storage space (`DuplicateGroup`).
